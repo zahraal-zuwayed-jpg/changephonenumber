@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تغيير رقم الهاتف - مسار القرار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #FF3B30;
+    --orange: #FF9500;
+    --green: #00C853;
+    --blue: #007AFF;
+    --purple: #7B61FF;
+    --teal: #00BCD4;
+    --pink: #FF2D55;
+    --dark: #1A1A2E;
+    --bg: #F5F5F7;
+    --border: #E5E5EA;
+    --muted: #8E8E93;
+    --yellow: #FFD700;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.12);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.18);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 40px 16px 60px;
+    direction: rtl;
+  }
+
+  .header { text-align: center; margin-bottom: 36px; }
+
+  .header-badge {
+    display: inline-block;
+    background: var(--dark); color: var(--yellow);
+    font-family: 'Cairo', sans-serif;
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 100px; margin-bottom: 14px;
+  }
+
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .header p { font-size: 13px; color: var(--muted); }
+
+  .version-badge { display: flex; justify-content: center; margin-bottom: 20px; }
+  .v-tag {
+    font-size: 11px; padding: 3px 12px; border-radius: 100px;
+    font-weight: 600; background: var(--dark); color: var(--yellow);
+  }
+
+  .click-hint {
+    text-align: center; font-size: 12px; color: var(--muted);
+    margin-bottom: 28px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .click-hint span {
+    background: white; border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 4px; font-size: 11px;
+  }
+
+  .flow-scroll { overflow-x: auto; padding-bottom: 20px; }
+  .flow { min-width: 1500px; max-width: 1700px; margin: 0 auto; }
+
+  .root-node { display: flex; justify-content: center; }
+  .root-card {
+    background: var(--dark); color: white;
+    padding: 14px 32px; border-radius: 14px;
+    font-size: 14px; font-weight: 700;
+    text-align: center; box-shadow: var(--shadow-md);
+  }
+
+  .conn-down { width: 2px; background: var(--border); margin: 0 auto; }
+  .conn-down.s { height: 18px; }
+  .conn-down.m { height: 26px; }
+  .conn-vert { width: 2px; background: var(--border); margin: 0 auto; height: 14px; }
+
+  .eight-col {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    position: relative;
+  }
+
+  .eight-col::before {
+    content: '';
+    position: absolute; top: 0;
+    left: calc(100%/16); right: calc(100%/16);
+    height: 2px; background: var(--border);
+  }
+
+  .col {
+    display: flex; flex-direction: column;
+    align-items: center; position: relative;
+  }
+
+  .col::before {
+    content: '';
+    position: absolute; top: 0;
+    left: 50%; transform: translateX(-50%);
+    width: 2px; height: 18px; background: var(--border);
+  }
+
+  .branch-card {
+    margin-top: 18px; padding: 11px 8px;
+    border-radius: 11px; font-size: 10.5px; font-weight: 600;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s ease; border: 2px solid transparent;
+    width: 100%; box-shadow: var(--shadow-sm); line-height: 1.6;
+  }
+
+  .branch-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .branch-card .icon { font-size: 14px; margin-bottom: 3px; display: block; }
+
+  .bc-red { background: #FFF0EE; border-color: var(--red); color: var(--red); }
+  .bc-orange { background: #FFFBEC; border-color: var(--orange); color: #B25000; }
+  .bc-green { background: #F0FFF5; border-color: var(--green); color: #007A30; }
+  .bc-blue { background: #EEF5FF; border-color: var(--blue); color: #0055CC; }
+  .bc-purple { background: #F3F0FF; border-color: var(--purple); color: #5B45CC; }
+  .bc-teal { background: #E8FAFB; border-color: var(--teal); color: #007A8A; }
+  .bc-pink { background: #FFF0F3; border-color: var(--pink); color: #CC0033; }
+  .bc-dark { background: #F0F0F5; border-color: #555; color: #333; }
+
+  .sub-branch { display: grid; gap: 6px; width: 100%; position: relative; }
+  .sub-branch.two { grid-template-columns: 1fr 1fr; }
+  .sub-branch.two::before {
+    content: ''; position: absolute; top: 0;
+    left: 25%; right: 25%; height: 2px; background: var(--border);
+  }
+
+  .sub-col {
+    display: flex; flex-direction: column;
+    align-items: center; position: relative;
+  }
+  .sub-col::before {
+    content: ''; position: absolute; top: 0;
+    left: 50%; transform: translateX(-50%);
+    width: 2px; height: 16px; background: var(--border);
+  }
+
+  .out {
+    margin-top: 16px; padding: 8px 6px;
+    border-radius: 8px; font-size: 10px; font-weight: 500;
+    text-align: center; background: white;
+    border: 1.5px solid var(--border); color: var(--muted);
+    width: 100%; box-shadow: var(--shadow-sm);
+    cursor: pointer; transition: all 0.2s ease; line-height: 1.6;
+  }
+
+  .out:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .out.r { border-color: #FFCDD2; background: #FFF5F5; color: #C62828; }
+  .out.o { border-color: #FFE0B2; background: #FFFBF5; color: #E65100; }
+  .out.g { border-color: #C8E6C9; background: #F5FFF7; color: #1B5E20; }
+  .out.p { border-color: #D1C4E9; background: #F5F0FF; color: #4527A0; }
+  .out.t { border-color: #B2EBF2; background: #E8FAFB; color: #007A8A; }
+  .out.pk { border-color: #FFCDD2; background: #FFF0F3; color: #880022; }
+  .out.b { border-color: #BBDEFB; background: #F0F8FF; color: #1565C0; }
+
+  .uae-tag {
+    display: inline-block;
+    background: #FFF3CD; border: 1px solid #FFD60A;
+    color: #7A5800; font-size: 9px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 4px; letter-spacing: 0.5px;
+  }
+
+  .kwt-tag {
+    display: inline-block;
+    background: #E8FAFB; border: 1px solid var(--teal);
+    color: #007A8A; font-size: 9px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 4px; letter-spacing: 0.5px;
+  }
+
+  .detail-popup {
+    display: none; position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white; border-radius: 20px;
+    padding: 24px; max-width: 440px; width: 90%;
+    box-shadow: var(--shadow-lg); z-index: 1000;
+    animation: popIn 0.25s ease;
+    max-height: 88vh; overflow-y: auto;
+    direction: rtl; text-align: right;
+  }
+  .detail-popup.active { display: block; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translate(-50%, -48%) scale(0.95); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 999;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.active { display: block; }
+
+  .p-badge {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 100px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .p-badge.red { background: #FFF0EE; color: var(--red); }
+  .p-badge.orange { background: #FFFBEC; color: #B25000; }
+  .p-badge.green { background: #F0FFF5; color: #007A30; }
+  .p-badge.purple { background: #F3F0FF; color: #5B45CC; }
+  .p-badge.blue { background: #EEF5FF; color: #0055CC; }
+  .p-badge.teal { background: #E8FAFB; color: #007A8A; }
+  .p-badge.pink { background: #FFF0F3; color: #CC0033; }
+  .p-badge.dark { background: #F0F0F5; color: #333; }
+
+  .p-title { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 7px; }
+  .p-desc { font-size: 12.5px; color: var(--muted); line-height: 1.8; margin-bottom: 14px; }
+  .p-steps { background: var(--bg); border-radius: 11px; padding: 13px; margin-bottom: 14px; }
+  .p-steps-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 9px; }
+  .p-step { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 7px; font-size: 12px; color: var(--dark); line-height: 1.7; flex-direction: row-reverse; }
+  .p-step:last-child { margin-bottom: 0; }
+  .snum {
+    min-width: 18px; height: 18px; background: var(--dark); color: white;
+    border-radius: 50%; font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .model-r {
+    background: #F0F8FF; border: 1.5px solid #B0D4FF;
+    border-radius: 11px; padding: 11px 13px;
+    font-size: 11.5px; color: #1A3A5C;
+    line-height: 1.8; font-style: italic; margin-bottom: 14px;
+  }
+  .model-r-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--blue); margin-bottom: 5px; font-style: normal; }
+  .rule-tag {
+    display: block; background: #FFF3CD; border: 1px solid #FFD60A;
+    color: #7A5800; font-size: 11px; font-weight: 600;
+    padding: 5px 9px; border-radius: 6px; margin-bottom: 13px;
+  }
+  .p-close {
+    width: 100%; padding: 11px; background: var(--dark); color: white;
+    border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Cairo', sans-serif; transition: opacity 0.2s;
+  }
+  .p-close:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Tabby - تدريب NHT</div>
+  <h1>تغيير رقم الهاتف</h1>
+  <p>اضغط على أي بطاقة لعرض خطوات الحل والرد النموذجي</p>
+</div>
+
+<div class="version-badge">
+  <div class="v-tag">v3 - المسار الكامل بجميع الحالات</div>
+</div>
+
+<div class="click-hint">
+  <span>👆 اضغط</span> على أي بطاقة ملونة للتوسيع
+</div>
+
+<div class="flow-scroll">
+<div class="flow">
+
+  <div class="root-node">
+    <div class="root-card">📱 طلب تغيير رقم الهاتف</div>
+  </div>
+  <div class="conn-down m"></div>
+
+  <div class="eight-col">
+
+    <div class="col">
+      <div class="branch-card bc-red" onclick="openP('blocked-main')">
+        <span class="icon">🔒</span>الحساب محظور
+      </div>
+      <div class="conn-down s"></div>
+      <div class="sub-branch two">
+        <div class="sub-col">
+          <div class="out r" onclick="openP('perm-blocked')">🚫 محظور<br>دائمياً</div>
+          <div class="conn-vert"></div>
+          <div class="out r" onclick="openP('perm-blocked')">لا يمكن التغيير</div>
+        </div>
+        <div class="sub-col">
+          <div class="out o" onclick="openP('temp-blocked')">⏳ محظور<br>مؤقتاً</div>
+          <div class="conn-vert"></div>
+          <div class="out o" onclick="openP('temp-blocked')">بعد تاريخ رفع الحظر</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-orange" onclick="openP('twice')">
+        <span class="icon">🔁</span>تم التغيير مرتين
+      </div>
+      <div class="conn-down s"></div>
+      <div class="out o" onclick="openP('twice')">انتظر حتى<br><strong>تاريخ الإعادة</strong></div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-green" onclick="openP('no-restriction')">
+        <span class="icon">✅</span>لا يوجد قيود
+      </div>
+      <div class="conn-down s"></div>
+      <div class="out g" onclick="openP('no-restriction')">التغيير<br>عبر التطبيق</div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-blue" onclick="openP('tech-main')">
+        <span class="icon">⚙️</span>مشكلة تقنية
+      </div>
+      <div class="conn-down s"></div>
+      <div class="sub-branch two">
+        <div class="sub-col">
+          <div class="out r" onclick="openP('not-verified')">❌ غير<br>محقق</div>
+          <div class="conn-vert"></div>
+          <div class="out r" onclick="openP('not-verified')">رفض الطلب</div>
+        </div>
+        <div class="sub-col">
+          <div class="out g" onclick="openP('verified-tech')">✅ محقق</div>
+          <div class="conn-vert"></div>
+          <div class="out g" onclick="openP('verified-tech')">التغيير عبر CRM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-teal" onclick="openP('phone-used')">
+        <span class="icon">🔗</span>الرقم مستخدم<br><span class="kwt-tag">الكويت</span> أو <span class="uae-tag">الإمارات+هوية</span>
+      </div>
+      <div class="conn-down s"></div>
+      <div class="sub-branch two">
+        <div class="sub-col">
+          <div class="out t" onclick="openP('recognized-kwt')">👤 يتعرف عليه</div>
+          <div class="conn-vert"></div>
+          <div class="out t" onclick="openP('recognized-kwt')">رقم ثالث<br>أو حذف</div>
+        </div>
+        <div class="sub-col">
+          <div class="out r" onclick="openP('not-recognized-kwt')">❓ لا يتعرف<br>عليه</div>
+          <div class="conn-vert"></div>
+          <div class="out r" onclick="openP('not-recognized-kwt')">تصعيد</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-purple" onclick="openP('account-recovery')">
+        <span class="icon">🪪</span>الهوية مستخدمة<br><span class="uae-tag">الإمارات فقط</span>
+      </div>
+      <div class="conn-down s"></div>
+      <div class="sub-branch two">
+        <div class="sub-col">
+          <div class="out g" onclick="openP('recovery-has-access')">📱 لديه الرقم<br>القديم</div>
+          <div class="conn-vert"></div>
+          <div class="out g" onclick="openP('recovery-has-access')">تسجيل دخول<br>بالرقم القديم</div>
+        </div>
+        <div class="sub-col">
+          <div class="out p" onclick="openP('recovery-no-access')">🔄 لا يملك<br>الوصول</div>
+          <div class="conn-vert"></div>
+          <div class="out p" onclick="openP('recovery-no-access')">المتابعة بالرقم<br>الجديد</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-pink" onclick="openP('new-account-orders')">
+        <span class="icon">📋</span>حساب جديد<br>بطلبات<br><span class="uae-tag">الإمارات فقط</span>
+      </div>
+      <div class="conn-down s"></div>
+      <div class="sub-branch two">
+        <div class="sub-col">
+          <div class="out r" onclick="openP('orders-yes')">✅ الهوية<br>محققة</div>
+          <div class="conn-vert"></div>
+          <div class="out r" onclick="openP('orders-yes')">رفض، اطلب<br>سداد الطلبات</div>
+        </div>
+        <div class="sub-col">
+          <div class="out pk" onclick="openP('orders-no')">❓ الهوية غير<br>محققة</div>
+          <div class="conn-vert"></div>
+          <div class="out pk" onclick="openP('orders-no')">سداد الطلبات<br>وإضافة الهوية</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="branch-card bc-dark" onclick="openP('old-purchases')">
+        <span class="icon">🏦</span>حساب مُستعاد<br>بمشتريات قديمة<br><span class="uae-tag">الإمارات فقط</span>
+      </div>
+      <div class="conn-down s"></div>
+      <div class="sub-branch two">
+        <div class="sub-col">
+          <div class="out r" onclick="openP('purchases-yes')">✅ الهوية<br>محققة سابقاً</div>
+          <div class="conn-vert"></div>
+          <div class="out r" onclick="openP('purchases-yes')">هل يتعرف<br>العميل؟</div>
+        </div>
+        <div class="sub-col">
+          <div class="out pk" onclick="openP('purchases-no')">❓ غير<br>معروفة</div>
+          <div class="conn-vert"></div>
+          <div class="out pk" onclick="openP('purchases-no')">طلب إثبات<br>وتصعيد</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+
+<div class="detail-popup" id="popup-blocked-main">
+  <div class="p-badge red">🔒 الحساب محظور</div>
+  <div class="p-title">تحقق من نوع الحظر أولاً</div>
+  <div class="p-desc">تحديد ما إذا كان الحظر دائماً أم مؤقتاً قبل الرد.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">خطوات التحقيق</div>
+    <div class="p-step"><div class="snum">1</div><span>افتح CRM واذهب إلى تبويب الأحداث</span></div>
+    <div class="p-step"><div class="snum">2</div><span>حدد ما إذا كان الحظر مؤقتاً أم دائماً</span></div>
+    <div class="p-step"><div class="snum">3</div><span>للحظر المؤقت: لاحظ تاريخ رفع الحظر وأضف يومين إضافيين</span></div>
+    <div class="p-step"><div class="snum">4</div><span>لا تُفصح أبداً بأن الحساب محظور</span></div>
+  </div>
+  <div class="rule-tag">⚠️ لا تقل "محظور" أو "تاريخ رفع الحظر"</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-perm-blocked">
+  <div class="p-badge red">🚫 محظور دائمياً</div>
+  <div class="p-title">لا يمكن إجراء أي تغيير</div>
+  <div class="model-r">
+    <div class="model-r-label">الرد النموذجي</div>
+    "بعد مراجعة آلية استناداً إلى معاييرنا الداخلية، تغيير رقم الهاتف غير متاح في الوقت الحالي. ننصح باستخدام رقم الهاتف الحالي."
+  </div>
+  <div class="rule-tag">⚠️ لا تاريخ. لا تلميحات. لا استثناءات.</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-temp-blocked">
+  <div class="p-badge orange">⏳ محظور مؤقتاً</div>
+  <div class="p-title">يمكن التغيير بعد تاريخ رفع الحظر</div>
+  <div class="p-steps">
+    <div class="p-steps-title">كيفية حساب التاريخ</div>
+    <div class="p-step"><div class="snum">1</div><span>تحقق من تبويب الأحداث للحصول على تاريخ انتهاء الحظر</span></div>
+    <div class="p-step"><div class="snum">2</div><span>أضف يومين إضافيين كهامش أمان</span></div>
+    <div class="p-step"><div class="snum">3</div><span>شارك التاريخ المعدَّل فقط</span></div>
+  </div>
+  <div class="model-r">
+    <div class="model-r-label">الرد النموذجي</div>
+    "اسمح لي أن أوضح أن تحديث المعلومات الشخصية غير ممكن في الوقت الحالي. ننصح بالمحاولة مجدداً بعد [تاريخ CRM + يومان]."
+  </div>
+  <div class="rule-tag">⚠️ لا تسمِّها "تاريخ رفع الحظر"</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-twice">
+  <div class="p-badge orange">🔁 تم الوصول للحد الشهري</div>
+  <div class="p-title">تم التغيير مرتين هذا الشهر</div>
+  <div class="p-steps">
+    <div class="p-steps-title">كيفية حساب تاريخ الإعادة</div>
+    <div class="p-step"><div class="snum">1</div><span>تحقق من أحداث المعلومات الشخصية لمعرفة تاريخ أول تغيير</span></div>
+    <div class="p-step"><div class="snum">2</div><span>تتم إعادة التعيين بعد 30 يوماً من أول تغيير</span></div>
+    <div class="p-step"><div class="snum">3</div><span>مثال: أول تغيير 2/2/2026 - إعادة التعيين في 2/3/2026</span></div>
+  </div>
+  <div class="model-r">
+    <div class="model-r-label">الرد النموذجي</div>
+    "لأسباب أمنية، لدينا فترة انتظار أمنية مدتها 30 يوماً للحفاظ على حماية حسابك. ننصح بشدة بإجراء التغيير بعد [تاريخ محدد]."
+  </div>
+  <div class="rule-tag">⚠️ أعطِ دائماً تاريخاً محدداً - لا تقل "الشهر القادم"</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-no-restriction">
+  <div class="p-badge green">✅ لا يوجد قيود - المسار السعيد</div>
+  <div class="p-title">يمكن للعميل التغيير عبر التطبيق</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات التي يجب مشاركتها مع العميل</div>
+    <div class="p-step"><div class="snum">1</div><span>اذهب إلى الملف الشخصي وانتقل إلى المعلومات الشخصية</span></div>
+    <div class="p-step"><div class="snum">2</div><span>اضغط على حقل رقم الهاتف</span></div>
+    <div class="p-step"><div class="snum">3</div><span>أدخل رقم الهاتف الجديد</span></div>
+    <div class="p-step"><div class="snum">4</div><span>استقبل وأدخل رمز OTP المرسل إلى الرقم الجديد</span></div>
+    <div class="p-step"><div class="snum">5</div><span>تحقق لتأكيد التغيير</span></div>
+  </div>
+  <div class="rule-tag">💡 استخدم دائماً خطوات مرقمة - لا تكتب فقرة نصية</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-tech-main">
+  <div class="p-badge blue">⚙️ مشكلة تقنية</div>
+  <div class="p-title">خطأ عند تغيير رقم الهاتف</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات</div>
+    <div class="p-step"><div class="snum">1</div><span>احصل على لقطة شاشة، الخطوات الدقيقة، التوقيت، ومعلومات الجهاز</span></div>
+    <div class="p-step"><div class="snum">2</div><span>استكشف الأخطاء: تحقق من الاتصال، الإشارة، إصدار التطبيق</span></div>
+    <div class="p-step"><div class="snum">3</div><span>إذا استمرت المشكلة - أنشئ تذكرة تقنية باستخدام الإجراءات</span></div>
+    <div class="p-step"><div class="snum">4</div><span>في حالة الاستعجال - اتصل للتحقق وأجرِ التغيير عبر CRM</span></div>
+  </div>
+  <div class="rule-tag">⚠️ لا تفتح تذكرة قبل استكشاف الأخطاء أولاً</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-not-verified">
+  <div class="p-badge red">❌ غير محقق - رفض الطلب</div>
+  <div class="p-title">فشل التحقق</div>
+  <div class="model-r">
+    <div class="model-r-label">الرد النموذجي</div>
+    "لأسباب أمنية، لن نتمكن من المضي في تغيير رقم الهاتف حيث لم تتم الإجابة على أسئلة الأمان بشكل صحيح. أنصح بمراجعة معلوماتك الشخصية في التطبيق والتواصل معنا مجدداً."
+  </div>
+  <div class="rule-tag">⚠️ الإلحاح لا يلغي متطلبات الأمان أبداً</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-verified-tech">
+  <div class="p-badge green">✅ محقق - أجرِ التغيير</div>
+  <div class="p-title">تابع مع تغيير CRM</div>
+  <div class="p-steps">
+    <div class="p-steps-title">خطوات CRM</div>
+    <div class="p-step"><div class="snum">1</div><span>افتح تبويب المعلومات الشخصية</span></div>
+    <div class="p-step"><div class="snum">2</div><span>انقر على أيقونة القلم بجانب رقم الهاتف</span></div>
+    <div class="p-step"><div class="snum">3</div><span>أضف رقم الهاتف الجديد</span></div>
+    <div class="p-step"><div class="snum">4</div><span>أنشئ نشاطاً في CRM لتأكيد الطلب</span></div>
+    <div class="p-step"><div class="snum">5</div><span>حدد التوقعات - التحديث خلال 24 ساعة، أرسل خطوات التطبيق كمرجع مستقبلي</span></div>
+  </div>
+  <div class="rule-tag">⚠️ أكمل دائماً مكالمة التحقق قبل تغيير CRM</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-phone-used">
+  <div class="p-badge teal">🔗 رقم الهاتف مستخدم مسبقاً</div>
+  <div class="p-title">الرقم مرتبط بحساب آخر</div>
+  <div class="p-desc">الكويت - ينطبق عندما لا يملك الحساب الآخر هوية محققة. الإمارات - ينطبق عندما يملك الحساب الآخر هوية محققة (بدون تفعيل استرداد الحساب).</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات الأولى</div>
+    <div class="p-step"><div class="snum">1</div><span>تأكد من أن الرقم مرتبط بحساب آخر في CRM</span></div>
+    <div class="p-step"><div class="snum">2</div><span>شارك آخر 3 أحرف من البريد الإلكتروني والنطاق في ذلك الحساب</span></div>
+    <div class="p-step"><div class="snum">3</div><span>اسأل: "هل يبدو هذا مألوفاً لك؟"</span></div>
+  </div>
+  <div class="rule-tag">⚠️ لا تكشف أبداً عن تفاصيل الحساب الآخر كاملة</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-recognized-kwt">
+  <div class="p-badge teal">👤 العميل يتعرف على الحساب</div>
+  <div class="p-title">اقترح بدائل</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخيارات المتاحة</div>
+    <div class="p-step"><div class="snum">أ</div><span>التغيير إلى رقم هاتف ثالث غير مستخدم في تابي</span></div>
+    <div class="p-step"><div class="snum">ب</div><span>حذف الحساب الآخر والانتظار 180 يوماً قبل إعادة استخدام الرقم</span></div>
+    <div class="p-step"><div class="snum">ج</div><span>إذا كان حسابه القديم - تسجيل الدخول مباشرة وتغيير الرقم منه</span></div>
+  </div>
+  <div class="rule-tag">⚠️ اشرح دائماً فترة الانتظار 180 يوماً قبل اقتراح الحذف</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-not-recognized-kwt">
+  <div class="p-badge red">❓ العميل لا يتعرف - تصعيد</div>
+  <div class="p-title">احتمال احتيال - تصعيد</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات</div>
+    <div class="p-step"><div class="snum">1</div><span>اطلب عقد شراء الشريحة يُظهر الاسم ورقم الهوية وتاريخ الشراء وشعار شركة الاتصالات</span></div>
+    <div class="p-step"><div class="snum">2</div><span>يجب أن يكون نسخة إلكترونية أصلية (PDF) - ليس صورة مصورة</span></div>
+    <div class="p-step"><div class="snum">3</div><span>صعّد إلى فريق التصعيد بعد إضافة ملاحظة داخلية دقيقة</span></div>
+    <div class="p-step"><div class="snum">4</div><span>حدد التوقع: وقت الاستجابة 24-48 ساعة</span></div>
+  </div>
+  <div class="rule-tag">⚠️ لا تتجاهل أبداً حساباً غير معروف - صعّد دائماً</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-account-recovery">
+  <div class="p-badge purple">🪪 استرداد الحساب - الإمارات فقط</div>
+  <div class="p-title">الهوية محققة مسبقاً على حساب آخر</div>
+  <div class="p-desc">عند اكتشاف هوية العميل على حساب موجود، يُفعِّل النظام استرداد الحساب تلقائياً بدلاً من إنشاء حساب جديد.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">ما يقوم به النظام</div>
+    <div class="p-step"><div class="snum">1</div><span>يُخطر العميل بأنه تم العثور على حساب موجود</span></div>
+    <div class="p-step"><div class="snum">2</div><span>يعرض جزءاً من رقم الهاتف القديم للتعرف عليه</span></div>
+    <div class="p-step"><div class="snum">3</div><span>يعرض خيارين: المتابعة بالرقم الجديد أو تسجيل الدخول بالرقم القديم</span></div>
+  </div>
+  <div class="rule-tag">⚠️ الإمارات فقط - الكويت لها مسار مختلف</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-recovery-has-access">
+  <div class="p-badge green">📱 لديه الرقم القديم</div>
+  <div class="p-title">تسجيل الدخول بالرقم القديم</div>
+  <div class="p-desc">العميل لا يزال يملك الوصول إلى الرقم القديم. يسجل الدخول به ثم يُجري تغييراً عادياً لرقم الهاتف.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">خطوات إرشاد العميل</div>
+    <div class="p-step"><div class="snum">1</div><span>اطلب من العميل تسجيل الدخول برقم هاتفه القديم</span></div>
+    <div class="p-step"><div class="snum">2</div><span>بعد تسجيل الدخول، وجّهه لتغيير الرقم عبر المعلومات الشخصية</span></div>
+    <div class="p-step"><div class="snum">3</div><span>تنطبق عملية تغيير رقم الهاتف العادية من هناك</span></div>
+  </div>
+  <div class="rule-tag">💡 شارك الرابط المباشر: tabbyai://updateid لتسريع العملية</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-recovery-no-access">
+  <div class="p-badge purple">🔄 لا يملك الوصول إلى الرقم القديم</div>
+  <div class="p-title">المتابعة بالرقم الجديد</div>
+  <div class="p-desc">فقد العميل الوصول إلى الرقم القديم. يقوم النظام تلقائياً بتحديث رقم الحساب القديم إلى الرقم الجديد.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">ما يحدث</div>
+    <div class="p-step"><div class="snum">1</div><span>يختار العميل "المتابعة بالرقم الجديد"</span></div>
+    <div class="p-step"><div class="snum">2</div><span>يتم تحديث رقم الحساب القديم تلقائياً</span></div>
+    <div class="p-step"><div class="snum">3</div><span>سيظهر النشاط في تبويب الأحداث</span></div>
+    <div class="p-step"><div class="snum">4</div><span>يسجل العميل الدخول بالرقم الجديد للوصول إلى الحساب المستعاد</span></div>
+  </div>
+  <div class="rule-tag">⚠️ لا يجب أن يُجري الوكيل هذا التغيير يدوياً - النظام يتولى ذلك</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-new-account-orders">
+  <div class="p-badge pink">📋 حساب جديد بطلبات - الإمارات فقط</div>
+  <div class="p-title">العميل تجاوز KYC ولديه طلبات نشطة</div>
+  <div class="p-desc">أنشأ العميل حساباً جديداً بتجاوز KYC، قدّم طلبات، والآن يحاول إضافة هويته - مما يُسبب تعارضاً مع الحساب القديم المحقق.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">التحقيق</div>
+    <div class="p-step"><div class="snum">1</div><span>تحقق إذا كانت الهوية محققة مسبقاً على الحساب القديم</span></div>
+    <div class="p-step"><div class="snum">2</div><span>تحقق إذا كان العميل يتعرف على الطلبات في الحساب الجديد</span></div>
+  </div>
+  <div class="rule-tag">⚠️ الإمارات فقط - يُفعَّل عند تجاوز KYC أثناء إنشاء الحساب</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-orders-yes">
+  <div class="p-badge red">✅ الهوية محققة مسبقاً - رفض</div>
+  <div class="p-title">يجب على العميل تسوية الطلبات أولاً</div>
+  <div class="p-desc">لا يمكن للنظام تفعيل استرداد الحساب بينما توجد طلبات نشطة في الحساب الجديد - سيترك ذلك الطلبات غير مدفوعة.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات</div>
+    <div class="p-step"><div class="snum">1</div><span>تأكد من أن العميل يتعرف على الطلبات</span></div>
+    <div class="p-step"><div class="snum">2</div><span>اطلب منه تسوية جميع المشتريات النشطة في الحساب الجديد</span></div>
+    <div class="p-step"><div class="snum">3</div><span>بعد التسوية، وجّهه لإضافة هويته لتفعيل استرداد الحساب</span></div>
+    <div class="p-step"><div class="snum">4</div><span>اختر "المتابعة بالرقم الجديد" للوصول إلى الحساب القديم</span></div>
+  </div>
+  <div class="rule-tag">⚠️ شارك رابط الدفع إذا لزم الأمر لمساعدته في التسوية</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-orders-no">
+  <div class="p-badge pink">❓ الهوية غير محققة مسبقاً</div>
+  <div class="p-title">تسوية الطلبات ثم إضافة الهوية</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات</div>
+    <div class="p-step"><div class="snum">1</div><span>اطلب من العميل تسوية المشتريات في الحساب الجديد</span></div>
+    <div class="p-step"><div class="snum">2</div><span>وجّهه لإضافة هويته بعد التسوية - هذا يُفعّل استرداد الحساب</span></div>
+    <div class="p-step"><div class="snum">3</div><span>اختر "المتابعة بالرقم الجديد" لإعادة الاتصال بالحساب القديم</span></div>
+  </div>
+  <div class="rule-tag">💡 شارك الرابط المباشر: tabbyai://updateid لتسريع العملية</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-old-purchases">
+  <div class="p-badge dark">🏦 حساب مُستعاد بمشتريات قديمة - الإمارات فقط</div>
+  <div class="p-title">طلبات نشطة موجودة في الحساب المستعاد</div>
+  <div class="p-desc">بعد استرداد الحساب، يحتوي الحساب القديم على مشتريات موجودة. نحتاج للتحقق مما إذا كانت الهوية محققة مسبقاً وما إذا كان العميل يتعرف على الطلبات.</div>
+  <div class="p-steps">
+    <div class="p-steps-title">خطوات التحقيق</div>
+    <div class="p-step"><div class="snum">1</div><span>تحقق إذا كانت الهوية محققة مسبقاً (Veriff أو Uquodo أو ICP)</span></div>
+    <div class="p-step"><div class="snum">2</div><span>اسأل العميل إذا كان يتعرف على المشتريات</span></div>
+    <div class="p-step"><div class="snum">3</div><span>إذا لا - شارك آخر 3 أرقام من رقم الهاتف القديم المرتبط بالحساب</span></div>
+  </div>
+  <div class="rule-tag">⚠️ Veriff وUquodo وICP مزودو خدمات التحقق من الهوية التابعون لجهات خارجية</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-purchases-yes">
+  <div class="p-badge red">✅ العميل يتعرف على الطلبات</div>
+  <div class="p-title">رفض الطلب - يجب على العميل الدفع</div>
+  <div class="p-desc">إذا تعرّف العميل على الطلبات، فهو مسؤول عنها. يجب التسوية قبل إجراء أي تغييرات.</div>
+  <div class="model-r">
+    <div class="model-r-label">الحل</div>
+    تأكيد مسؤولية العميل عن الطلبات وطلب منه تسوية المشتريات النشطة قبل المتابعة في عملية استرداد الحساب.
+  </div>
+  <div class="rule-tag">⚠️ شارك رابط الدفع إذا لزم الأمر</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<div class="detail-popup" id="popup-purchases-no">
+  <div class="p-badge pink">❓ العميل لا يتعرف على الطلبات</div>
+  <div class="p-title">احصل على إثبات وصعّد</div>
+  <div class="p-steps">
+    <div class="p-steps-title">الخطوات</div>
+    <div class="p-step"><div class="snum">1</div><span>شارك آخر 3 أرقام من رقم الهاتف القديم في الحساب</span></div>
+    <div class="p-step"><div class="snum">2</div><span>اسأل إذا كانت بطاقته البنكية قد خُصم منها لهذه الطلبات</span></div>
+    <div class="p-step"><div class="snum">3</div><span>إذا نعم - اطلب لقطة شاشة لرسائل الخصم</span></div>
+    <div class="p-step"><div class="snum">4</div><span>اطلب وجهاً وظهراً للهوية مع سيلفي واضح يحمل الهوية</span></div>
+    <div class="p-step"><div class="snum">5</div><span>تحقق من أن الصور واضحة وأصلية وغير معدّلة - ثم صعّد إلى فريق التصعيد</span></div>
+  </div>
+  <div class="rule-tag">⚠️ حدد التوقع: رد فريق التصعيد خلال 24-48 ساعة</div>
+  <button class="p-close" onclick="closePopup()">حسناً، فهمت</button>
+</div>
+
+<script>
+  function openP(id) {
+    document.querySelectorAll('.detail-popup').forEach(p => p.classList.remove('active'));
+    document.getElementById('overlay').classList.add('active');
+    document.getElementById('popup-' + id).classList.add('active');
+  }
+
+  function closePopup() {
+    document.querySelectorAll('.detail-popup').forEach(p => p.classList.remove('active'));
+    document.getElementById('overlay').classList.remove('active');
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+</script>
+
+</body>
+</html>
